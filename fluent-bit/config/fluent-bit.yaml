@@ -1,0 +1,46 @@
+service:
+  flush: 1
+  log_level: info
+  http_server: on
+  http_listen: 0.0.0.0
+  http_port: 2020
+
+pipeline:
+  inputs:
+    # Generate a high volume of logs to create backpressure
+    - name: dummy
+      tag: dummy.data
+      rate: 350        
+      samples: -1       # Run indefinitely
+      mem_buf_limit: 2M # Set a low memory buffer limit (2MB)
+
+  filters:
+    # Add some processing to consume resources
+    - name: lua
+      match: dummy.data
+      # Change from 'script:' to 'code:'
+      code: |
+        function process(tag, timestamp, record)
+          -- Simulate some processing delay
+          for i=1,1000 do
+            local x = i * i
+          end
+          
+          -- Add some fields to increase message size
+          record["hostname"] = "backpressure-test"
+          record["environment"] = "testing"
+          record["data"] = string.rep("X", 1000)  -- Add 1KB of data
+          return 1, timestamp, record
+        end
+      call: process
+
+  outputs:
+    - name: es
+      match: '*'
+      host: nginx-proxy
+      port: 9000 # Use Nginx proxy port
+      index: my_index
+      type: my_type
+      HTTP_User: elastic
+      HTTP_Passwd: rslglTS4
+      suppress_type_name: true

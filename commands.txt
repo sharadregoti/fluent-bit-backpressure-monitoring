@@ -1,0 +1,11 @@
+## Input Pausing Metrics
+fluentbit_input_ingestion_paused{name="dummy.0"} > 0
+fluentbit_input_storage_overlimit{name="dummy.0"} > 0
+
+
+## Storage/Chunk Metrics
+
+## Output Performance Metrics
+rate(fluentbit_output_errors_total{name="http.0"}[5m]) -> Does not give result
+rate(fluentbit_output_retries_total{name="http.0"}[5m])
+rate(fluentbit_output_dropped_records_total{name="http.0"}[5m])
