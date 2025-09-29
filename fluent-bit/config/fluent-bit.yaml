@@ -38,9 +38,9 @@ pipeline:
     - name: es
       match: '*'
       host: nginx-proxy
-      port: 9000 # Use Nginx proxy port
+      port: 9000 # Use Nginx proxy to control elastic log processing by using rate limiting
       index: my_index
       type: my_type
-      HTTP_User: elastic
-      HTTP_Passwd: rslglTS4
+      HTTP_User: <your-username>
+      HTTP_Passwd: <your-password>
       suppress_type_name: true
